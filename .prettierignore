@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+dist
+coverage
+package-lock.json
+next-env.d.ts
+apps/backend/src/generated
+apps/backend/prisma/migrations
+# Блоки в этом файле перезаписывает `next dev`
+apps/frontend/AGENTS.md
