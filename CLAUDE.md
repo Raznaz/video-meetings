@@ -12,7 +12,7 @@ Run from the repository root. Node comes from `.nvmrc`, so run `nvm use` first.
 
 ```bash
 npm install                              # also runs `prisma generate`
-cp apps/backend/.env.example apps/backend/.env
+cp .env.example .env
 npm run db:up                            # Postgres in Docker; the backend does not start without it
 npm run dev                              # both apps; dev:frontend / dev:backend for one
 
@@ -38,7 +38,7 @@ CI (`.github/workflows/ci.yml`) runs `format:check`, `lint`, `typecheck`, `test`
 
 - **Backend is ESM**: relative imports end in `.js`, there is no `__dirname`, tests use Vitest (`vi`, not `jest`).
 - **Database access**: `PrismaModule` is global, so inject `PrismaService` without importing the module. The client uses the `pg` driver adapter and is generated into `apps/backend/src/generated/prisma` (gitignored; run `db:generate` after editing `prisma/schema.prisma`). `onModuleInit` runs a real query because `$connect()` alone does not open a connection with the adapter.
-- **Configuration**: `apps/backend/.env` is read by `ConfigModule` at runtime and by `prisma.config.ts` for the CLI. Add new variables to `.env.example` too. `prisma.config.ts` deliberately tolerates a missing `DATABASE_URL` so that installs work without `.env`.
+- **Configuration**: The single `.env` in the repository root is read by `ConfigModule` at runtime and by `prisma.config.ts` for the CLI. Add new variables to `.env.example` too. `prisma.config.ts` deliberately tolerates a missing `DATABASE_URL` so that installs work without `.env`.
 - **Tooling ownership**: Prettier has one config at the root; ESLint and lint-staged are configured per app.
 
 ## Constraints

@@ -14,7 +14,7 @@
 ```bash
 nvm install
 npm install
-cp apps/backend/.env.example apps/backend/.env
+cp .env.example .env
 npm run db:up
 npm run dev
 ```
