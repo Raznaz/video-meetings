@@ -1,0 +1,25 @@
+import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { AuthenticationModule } from '@nestjs/authentication';
+import { AuthController } from './auth.controller.js';
+import { JwtAuth } from './jwt.auth.js';
+import { PrismaRefreshTokenStore } from './prisma-refresh-token.store.js';
+import { UsersService } from './users.service.js';
+
+@Module({
+  imports: [
+    // подключает глобальный guard: всё закрыто, кроме помеченного @Public()
+    AuthenticationModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        accessToken: {
+          key: config.getOrThrow<string>('JWT_ACCESS_SECRET'),
+          ttl: '15m',
+        },
+      }),
+    }),
+  ],
+  controllers: [AuthController],
+  providers: [UsersService, JwtAuth, PrismaRefreshTokenStore],
+})
+export class AuthModule {}
