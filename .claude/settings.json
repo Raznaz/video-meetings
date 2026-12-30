@@ -1,5 +1,7 @@
 {
   "enabledPlugins": {
-    "base@raznaz": true
+    "base@raznaz": true,
+    "security-guidance@anthropic-plugin-directory": true,
+    "nestjs@nestjs": true
   }
 }

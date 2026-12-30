@@ -9,3 +9,6 @@ apps/backend/src/generated
 apps/backend/prisma/migrations
 # Блоки в этом файле перезаписывает `next dev`
 apps/frontend/AGENTS.md
+# Сторонние skills, устанавливаются через `npx skills`
+.claude/skills
+.agents/skills

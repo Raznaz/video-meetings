@@ -30,3 +30,5 @@ Nest's packages are ESM only, and this project is ESM too: relative imports end 
 In this project, `src/main.ts` creates the app and listens on `PORT` (3001 by default), `src/app.module.ts` is the root module that imports the others, and `AppController` and `AppService` are samples. Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them (`npm test`, `npm run test:e2e`).
 
 When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad e2e suites.
+
+Never enable `enableImplicitConversion` in `ValidationPipe` (the string `"false"` becomes `true`), and never rely on `@Exclude()` with `ClassSerializerInterceptor` to hide fields: Prisma returns plain objects, so map them to a response type. These were removed from the `nestjs-best-practices` skill; updating the skill brings them back.
