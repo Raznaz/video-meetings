@@ -8,3 +8,36 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+/// Все refresh-токены одного входа. Отзыв семьи распространяется и на те,
+/// что сохранены позже. Без внешнего ключа на User: этого требует контракт
+/// хранилища, который работает с произвольными userId.
+model TokenFamily {
+  id        String         @id
+  userId    String
+  expiresAt DateTime
+  revokedAt DateTime?
+  tokens    RefreshToken[]
+
+  @@index([userId])
+}
+
+model RefreshToken {
+  /// SHA-256 токена, сам токен не хранится
+  id        String      @id
+  familyId  String
+  family    TokenFamily @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  createdAt DateTime
+  expiresAt DateTime
+  usedAt    DateTime?
+  claims    Json?
+
+  @@index([familyId])
+}
