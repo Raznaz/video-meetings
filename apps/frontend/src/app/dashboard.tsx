@@ -33,6 +33,13 @@ const time = new Intl.DateTimeFormat('ru-RU', {
   minute: '2-digit',
 });
 
+// дни по календарю, а не полные сутки: с вечера субботы до утра понедельника два
+function calendarDays(from: number, to: number) {
+  const midnight = (value: number) => new Date(value).setHours(0, 0, 0, 0);
+  // round: в сутках перевода часов не 24 часа
+  return Math.round((midnight(to) - midnight(from)) / (24 * 60 * MINUTE));
+}
+
 function countdown(startsAt: number, now: number) {
   // now округлён вниз до минуты: начавшееся в эту минуту уже идёт
   if (startsAt - now < MINUTE) return 'Идёт сейчас';
@@ -42,7 +49,7 @@ function countdown(startsAt: number, now: number) {
       ? relative.format(minutes, 'minute')
       : minutes < 24 * 60
         ? relative.format(Math.floor(minutes / 60), 'hour')
-        : relative.format(Math.floor(minutes / (24 * 60)), 'day');
+        : relative.format(calendarDays(now, startsAt), 'day');
   return text[0].toUpperCase() + text.slice(1);
 }
 
