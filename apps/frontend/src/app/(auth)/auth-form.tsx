@@ -3,6 +3,7 @@
 import {
   Alert,
   Button,
+  Description,
   FieldError,
   Form,
   InputGroup,
@@ -16,6 +17,7 @@ import {
   useActionState,
   useLayoutEffect,
   useState,
+  type ComponentProps,
 } from 'react';
 import { login, register, type AuthState } from '../auth-actions';
 
@@ -24,7 +26,8 @@ const MODES = {
     action: login,
     title: 'Вход',
     submit: 'Войти',
-    autoComplete: 'current-password',
+    emailAutoComplete: 'username',
+    passwordAutoComplete: 'current-password',
     href: '/register',
     link: 'Нет аккаунта? Зарегистрируйтесь',
   },
@@ -32,7 +35,8 @@ const MODES = {
     action: register,
     title: 'Регистрация',
     submit: 'Создать аккаунт',
-    autoComplete: 'new-password',
+    emailAutoComplete: 'email',
+    passwordAutoComplete: 'new-password',
     href: '/login',
     link: 'Уже есть аккаунт? Войти',
   },
@@ -41,6 +45,17 @@ const MODES = {
 // правило API на этапе разработки, см. docs/follow-ups.md
 const newPasswordError = (value: string) =>
   /^\d{3}$/.test(value) ? null : 'Пароль должен состоять из 3 цифр';
+
+// свои тексты вместо браузерных: те приходят на языке браузера, а не интерфейса
+const errorText: ComponentProps<typeof FieldError>['children'] = ({
+  validationDetails,
+  validationErrors,
+}) => {
+  if (validationDetails.valueMissing) return 'Заполните это поле';
+  if (validationDetails.typeMismatch)
+    return 'Введите email в формате name@example.com';
+  return validationErrors.join(' ');
+};
 
 type Mode = keyof typeof MODES;
 
@@ -54,7 +69,15 @@ export function AuthForm({ mode }: { mode: Mode }) {
 }
 
 function Fields({ mode }: { mode: Mode }) {
-  const { action, title, submit, autoComplete, href, link } = MODES[mode];
+  const {
+    action,
+    title,
+    submit,
+    emailAutoComplete,
+    passwordAutoComplete,
+    href,
+    link,
+  } = MODES[mode];
   const [state, formAction, isPending] = useActionState<AuthState, FormData>(
     action,
     {},
@@ -86,11 +109,11 @@ function Fields({ mode }: { mode: Mode }) {
           <Label>Email</Label>
           <InputGroup variant="secondary">
             <InputGroup.Input
-              autoComplete="email"
+              autoComplete={emailAutoComplete}
               placeholder="name@example.com"
             />
           </InputGroup>
-          <FieldError />
+          <FieldError>{errorText}</FieldError>
         </TextField>
         <TextField
           isRequired
@@ -100,7 +123,7 @@ function Fields({ mode }: { mode: Mode }) {
         >
           <Label>Пароль</Label>
           <InputGroup variant="secondary">
-            <InputGroup.Input autoComplete={autoComplete} />
+            <InputGroup.Input autoComplete={passwordAutoComplete} />
             <InputGroup.Suffix className="pr-1">
               <Button
                 size="sm"
@@ -111,7 +134,10 @@ function Fields({ mode }: { mode: Mode }) {
               </Button>
             </InputGroup.Suffix>
           </InputGroup>
-          <FieldError />
+          {mode === 'register' && (
+            <Description>Пароль состоит из 3 цифр</Description>
+          )}
+          <FieldError>{errorText}</FieldError>
         </TextField>
         <Button type="submit" fullWidth isPending={isPending}>
           {isPending && <Spinner color="current" size="sm" />}
