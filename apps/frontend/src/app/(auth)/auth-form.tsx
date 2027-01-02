@@ -17,9 +17,9 @@ import {
   useActionState,
   useLayoutEffect,
   useState,
-  type ComponentProps,
 } from 'react';
 import { login, register, type AuthState } from '../auth-actions';
+import { errorText } from '../field-error-text';
 
 const MODES = {
   login: {
@@ -45,17 +45,6 @@ const MODES = {
 // правило API на этапе разработки, см. docs/follow-ups.md
 const newPasswordError = (value: string) =>
   /^\d{3}$/.test(value) ? null : 'Пароль должен состоять из 3 цифр';
-
-// свои тексты вместо браузерных: те приходят на языке браузера, а не интерфейса
-const errorText: ComponentProps<typeof FieldError>['children'] = ({
-  validationDetails,
-  validationErrors,
-}) => {
-  if (validationDetails.valueMissing) return 'Заполните это поле';
-  if (validationDetails.typeMismatch)
-    return 'Введите email в формате name@example.com';
-  return validationErrors.join(' ');
-};
 
 type Mode = keyof typeof MODES;
 

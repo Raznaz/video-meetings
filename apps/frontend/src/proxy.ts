@@ -39,11 +39,6 @@ async function requestTokens(refreshToken: string): Promise<RefreshResult> {
 }
 
 export async function proxy(request: NextRequest) {
-  // Server Actions (POST) сами работают с cookie: чужие редиректы им мешают
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
-    return NextResponse.next();
-  }
-
   const access = request.cookies.get(ACCESS_COOKIE)?.value;
   const refresh = request.cookies.get(REFRESH_COOKIE)?.value;
   const result = !access && refresh ? await refreshOnce(refresh) : undefined;
@@ -60,9 +55,12 @@ export async function proxy(request: NextRequest) {
 
   const isGuestPage = GUEST_PAGES.includes(request.nextUrl.pathname);
   let response: NextResponse;
-  if (!hasSession && !isGuestPage) {
+  // Server Actions (POST) сами решают, куда вести: чужие редиректы им мешают,
+  // но обновлённые токены нужны и им
+  const isNavigation = request.method === 'GET' || request.method === 'HEAD';
+  if (isNavigation && !hasSession && !isGuestPage) {
     response = NextResponse.redirect(new URL('/login', request.url));
-  } else if (hasSession && isGuestPage) {
+  } else if (isNavigation && hasSession && isGuestPage) {
     response = NextResponse.redirect(new URL('/', request.url));
   } else {
     response = NextResponse.next({ request: { headers: request.headers } });
