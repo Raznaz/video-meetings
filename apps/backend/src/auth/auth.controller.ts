@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import { CurrentUser, Public } from '@nestjs/authentication';
-import type { AuthUser } from './auth-user.js';
+import type { User } from '../users/user.js';
 import {
   type Credentials,
   loginSchema,
@@ -40,7 +40,7 @@ export class AuthController {
 
   // пользователя уже загрузил JwtAuth через GetUserByIdQuery
   @Get('me')
-  me(@CurrentUser() user: AuthUser): AuthUser {
+  me(@CurrentUser() user: User): User {
     return user;
   }
 }

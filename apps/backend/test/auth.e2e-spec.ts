@@ -224,6 +224,18 @@ describe('Auth (e2e)', () => {
       }
     });
 
+    it('отвечает 401, если пользователь удалён', async () => {
+      const { email, tokens } = await register();
+      const prisma = app.get(PrismaService);
+      // семьи токенов не связаны с User внешним ключом, afterAll их не найдёт
+      await prisma.$executeRaw`
+        DELETE FROM "TokenFamily" WHERE "userId" IN (
+          SELECT id FROM "User" WHERE email = ${email})`;
+      await prisma.$executeRaw`DELETE FROM "User" WHERE email = ${email}`;
+
+      await getMe(tokens.accessToken).expect(401);
+    });
+
     it('отвечает 401 без токена', async () => {
       await getMe().expect(401);
     });

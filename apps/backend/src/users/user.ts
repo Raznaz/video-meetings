@@ -1,5 +1,5 @@
 /** Пользователь без passwordHash: только это можно отдавать наружу */
-export interface AuthUser {
+export interface User {
   id: string;
   email: string;
 }

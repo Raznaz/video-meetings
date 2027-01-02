@@ -8,7 +8,6 @@ import { RefreshTokensHandler } from './commands/refresh-tokens.handler.js';
 import { RegisterUserHandler } from './commands/register-user.handler.js';
 import { JwtAuth } from './jwt.auth.js';
 import { PrismaRefreshTokenStore } from './prisma-refresh-token.store.js';
-import { GetUserByIdHandler } from './queries/get-user-by-id.handler.js';
 
 @Module({
   imports: [
@@ -31,7 +30,6 @@ import { GetUserByIdHandler } from './queries/get-user-by-id.handler.js';
     RegisterUserHandler,
     LoginHandler,
     RefreshTokensHandler,
-    GetUserByIdHandler,
   ],
 })
 export class AuthModule {}
