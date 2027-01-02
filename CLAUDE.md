@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-npm workspaces monorepo for a video meetings service: `apps/frontend` (Next.js 16, App Router, Tailwind 4) on port 3000 and `apps/backend` (NestJS 12, Prisma 7, PostgreSQL) on port 3001. So far it is scaffolding only: no domain models and no frontend–backend integration.
+npm workspaces monorepo for a video meetings service: `apps/frontend` (Next.js 16, App Router, Tailwind 4) on port 3000 and `apps/backend` (NestJS 12, Prisma 7, PostgreSQL) on port 3001. The backend has authentication and meetings; there is no frontend–backend integration yet.
 
 Read `apps/frontend/AGENTS.md` or `apps/backend/AGENTS.md` before writing code in that app: both frameworks are newer than your training data. Next.js docs are in `node_modules/next/dist/docs/`.
 
@@ -36,6 +36,10 @@ CI (`.github/workflows/ci.yml`) runs `format:check`, `lint`, `typecheck`, `test`
 
 ## Architecture
 
+- **Backend uses CQRS** (`@nestjs/cqrs`) in every feature module; follow `src/auth/` and `src/meetings/` instead of adding a service layer, even where a skill suggests one.
+  - Controllers only do HTTP: they validate input and dispatch through `CommandBus` (writes) or `QueryBus` (reads).
+  - Business rules, Prisma calls and Nest exceptions live in handlers: `commands/<name>.command.ts` + `<name>.handler.ts`, and the same under `queries/` as `<name>.query.ts`. Commands and queries extend `Command<T>` / `Query<T>` to type the result; register handlers in the module's `providers`.
+  - `CqrsModule.forRoot()` is already called in `AuthModule` and is global; do not import it again.
 - **Backend is ESM**: relative imports end in `.js`, there is no `__dirname`, tests use Vitest (`vi`, not `jest`).
 - **Database access**: `PrismaModule` is global, so inject `PrismaService` without importing the module. The client uses the `pg` driver adapter and is generated into `apps/backend/src/generated/prisma` (gitignored; run `db:generate` after editing `prisma/schema.prisma`). `onModuleInit` runs a real query because `$connect()` alone does not open a connection with the adapter.
 - **Configuration**: The single `.env` in the repository root is read by `ConfigModule` at runtime and by `prisma.config.ts` for the CLI. Add new variables to `.env.example` too. `prisma.config.ts` deliberately tolerates a missing `DATABASE_URL` so that installs work without `.env`.
