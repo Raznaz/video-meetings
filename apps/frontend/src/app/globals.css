@@ -2,19 +2,43 @@
 @import '@heroui/styles';
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f6f4ff;
+  --foreground: #1d1838;
+  --surface: #ffffff;
+  --muted: #5c5775;
+  --border: #e6e2f5;
+  --accent: #6d28d9;
+  --accent-foreground: #ffffff;
+  --tint-violet: #ede9fe;
+  --tint-peach: #ffe8dc;
+  --tint-mint: #d7f5ea;
+  --tint-sun: #fff1c2;
 }
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --color-tint-violet: var(--tint-violet);
+  --color-tint-peach: var(--tint-peach);
+  --color-tint-mint: var(--tint-mint);
+  --color-tint-sun: var(--tint-sun);
+  --color-hero: #5b21b6;
+  --color-highlight: #ffd84d;
+  --color-highlight-foreground: #2a1065;
 }
 
 /* класс ставит next-themes по настройке системы, по нему же переключается HeroUI */
 .dark {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --background: #100e1c;
+  --foreground: #f3f1ff;
+  --surface: #1b182c;
+  --muted: #b4afd0;
+  --border: #2e2a47;
+  --accent: #7c3aed;
+  --tint-violet: #2d2452;
+  --tint-peach: #432a22;
+  --tint-mint: #15392f;
+  --tint-sun: #3d3315;
 }
 
 body {

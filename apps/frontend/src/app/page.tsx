@@ -1,72 +1,60 @@
-import { io } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
-import { MeetingList, MeetingTime } from './meeting-list';
-import { getMockMeetings } from './mock-meetings';
+import { authFetch } from '@/lib/auth-fetch';
+import type { Meeting } from '@/lib/meetings';
+import { Dashboard } from './dashboard';
+import { ThemeToggle } from './theme-toggle';
 import { UserMenu } from './user-menu';
+
+const LINK = 'flex min-h-11 items-center rounded-2xl px-4';
 
 export default function Home() {
   return (
-    <>
-      <header className="border-b border-foreground/10">
-        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-4 py-3">
-          <span className="shrink-0 font-semibold">Video Meetings</span>
+    <div className="flex flex-1 flex-col md:flex-row">
+      <nav
+        aria-label="Основная навигация"
+        className="flex shrink-0 flex-wrap gap-2 border-b border-border bg-surface p-3 md:w-60 md:flex-col md:flex-nowrap md:border-r md:border-b-0 md:p-4"
+      >
+        <span className="flex w-full items-center px-4 py-2 font-bold">
+          Video Meetings
+        </span>
+        <a
+          href="#"
+          aria-current="page"
+          className={`${LINK} bg-accent-soft font-semibold text-accent-soft-foreground`}
+        >
+          Главная
+        </a>
+        <a href="#schedule" className={LINK}>
+          Расписание
+        </a>
+      </nav>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center justify-end gap-3 px-4 pt-4 md:px-8">
+          <ThemeToggle />
           <Suspense fallback={<span className="h-8" />}>
             <UserMenu />
           </Suspense>
-        </div>
-      </header>
-      <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-2xl font-semibold tracking-tight">Мои встречи</h1>
-          {/* формы создания встречи пока нет */}
-          <button
-            type="button"
-            disabled
-            className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            + Новая встреча
-          </button>
-        </div>
-        <Suspense
-          fallback={<p className="text-foreground/60">Загружаем встречи…</p>}
-        >
-          <Meetings />
-        </Suspense>
-      </main>
-    </>
+        </header>
+        <main className="flex w-full max-w-5xl flex-col gap-6 px-4 py-6 md:px-8">
+          <Suspense fallback={<p className="text-muted">Загружаем встречи…</p>}>
+            <Meetings />
+          </Suspense>
+        </main>
+      </div>
+    </div>
   );
 }
 
 async function Meetings() {
-  // «сейчас» берётся на каждый запрос, а не замораживается при сборке
-  await io();
-  const now = new Date();
-  const meetings = getMockMeetings(now).sort((a, b) =>
-    a.startsAt.localeCompare(b.startsAt),
-  );
-
-  if (meetings.length === 0) {
-    return <p className="text-foreground/60">Встреч пока нет</p>;
+  const response = await authFetch('/meetings');
+  if (response === 'expired') redirect('/session-expired');
+  if (response === 'unavailable') {
+    return (
+      <p role="alert" className="text-muted">
+        Не удалось загрузить встречи. Обновите страницу.
+      </p>
+    );
   }
-
-  const isPast = (startsAt: string) => new Date(startsAt) < now;
-  const past = meetings.filter((m) => isPast(m.startsAt)).reverse();
-  const [next, ...upcoming] = meetings.filter((m) => !isPast(m.startsAt));
-
-  return (
-    <>
-      {next && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-sm font-medium text-foreground/60">Ближайшая</h2>
-          <div className="flex flex-col gap-2 rounded-xl border border-foreground/20 bg-foreground/5 p-6 wrap-anywhere">
-            <h3 className="text-xl font-semibold">{next.title}</h3>
-            <MeetingTime startsAt={next.startsAt} />
-            {next.description && <p>{next.description}</p>}
-          </div>
-        </section>
-      )}
-      <MeetingList title="Предстоящие" meetings={upcoming} />
-      <MeetingList title="Прошедшие" meetings={past} />
-    </>
-  );
+  return <Dashboard meetings={(await response.json()) as Meeting[]} />;
 }
