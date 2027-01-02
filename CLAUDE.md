@@ -34,6 +34,10 @@ npm run test:e2e --workspace=backend -- test/app.e2e-spec.ts
 
 CI (`.github/workflows/ci.yml`) runs `format:check`, `lint`, `typecheck`, `test`, `test:e2e`, `build`. Lint fails on any warning.
 
+## Browser verification
+
+Check UI results in the browser with the **Playwright MCP** server (`playwright`, configured in `.mcp.json`) against `npm run dev`. Do not replace it with ad-hoc `playwright-core` scripts or another browser tool. If the MCP browser is unavailable (for example, held by another session), say so and ask how to proceed before using anything else.
+
 ## Architecture
 
 - **Backend uses CQRS** (`@nestjs/cqrs`) in every feature module; follow `src/auth/` and `src/meetings/` instead of adding a service layer, even where a skill suggests one.
