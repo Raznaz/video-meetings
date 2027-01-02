@@ -13,7 +13,8 @@ model User {
   id           String   @id @default(uuid())
   email        String   @unique
   passwordHash String
-  createdAt    DateTime @default(now())
+  createdAt    DateTime  @default(now())
+  meetings     Meeting[]
 }
 
 /// Все refresh-токены одного входа. Отзыв семьи распространяется и на те,
@@ -40,4 +41,16 @@ model RefreshToken {
   claims    Json?
 
   @@index([familyId])
+}
+
+model Meeting {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  startsAt    DateTime
+  createdAt   DateTime @default(now())
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, startsAt])
 }
