@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { apiFetch, jsonPost, type TokenPair } from '@/lib/api';
-import { sessionCookies } from '@/lib/session';
+import { ACCESS_COOKIE, REFRESH_COOKIE, sessionCookies } from '@/lib/session';
 
 export type AuthState = { error?: string };
 
@@ -40,4 +40,12 @@ async function authenticate(path: string, data: FormData): Promise<AuthState> {
   const store = await cookies();
   for (const cookie of sessionCookies(tokens)) store.set(cookie);
   redirect('/');
+}
+
+// в API нет logout: refresh-токен только забывается на этой стороне
+export async function logout() {
+  const store = await cookies();
+  store.delete(ACCESS_COOKIE);
+  store.delete(REFRESH_COOKIE);
+  redirect('/login');
 }

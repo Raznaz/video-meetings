@@ -2,22 +2,17 @@ import { io } from 'next/cache';
 import { Suspense } from 'react';
 import { MeetingList, MeetingTime } from './meeting-list';
 import { getMockMeetings } from './mock-meetings';
+import { UserMenu } from './user-menu';
 
 export default function Home() {
   return (
     <>
       <header className="border-b border-foreground/10">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-4 py-3">
-          <span className="font-semibold">Video Meetings</span>
-          <div className="flex items-center gap-2 text-sm">
-            <span>Анна К.</span>
-            <span
-              aria-hidden="true"
-              className="flex size-8 items-center justify-center rounded-full bg-foreground text-background"
-            >
-              А
-            </span>
-          </div>
+          <span className="shrink-0 font-semibold">Video Meetings</span>
+          <Suspense fallback={<span className="h-8" />}>
+            <UserMenu />
+          </Suspense>
         </div>
       </header>
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8">

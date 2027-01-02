@@ -68,7 +68,7 @@ export function AuthForm({ mode }: { mode: keyof typeof MODES }) {
       >
         <TextField isRequired name="email" type="email">
           <Label>Email</Label>
-          <InputGroup>
+          <InputGroup variant="secondary">
             <InputGroup.Input
               autoComplete="email"
               placeholder="name@example.com"
@@ -83,7 +83,7 @@ export function AuthForm({ mode }: { mode: keyof typeof MODES }) {
           validate={mode === 'register' ? newPasswordError : undefined}
         >
           <Label>Пароль</Label>
-          <InputGroup>
+          <InputGroup variant="secondary">
             <InputGroup.Input autoComplete={autoComplete} />
             <InputGroup.Suffix className="pr-1">
               <Button
