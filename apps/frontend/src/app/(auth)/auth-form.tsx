@@ -11,7 +11,12 @@ import {
   TextField,
 } from '@heroui/react';
 import Link from 'next/link';
-import { startTransition, useActionState, useState } from 'react';
+import {
+  startTransition,
+  useActionState,
+  useLayoutEffect,
+  useState,
+} from 'react';
 import { login, register, type AuthState } from '../auth-actions';
 
 const MODES = {
@@ -37,7 +42,18 @@ const MODES = {
 const newPasswordError = (value: string) =>
   /^\d{3}$/.test(value) ? null : 'Пароль должен состоять из 3 цифр';
 
-export function AuthForm({ mode }: { mode: keyof typeof MODES }) {
+type Mode = keyof typeof MODES;
+
+export function AuthForm({ mode }: { mode: Mode }) {
+  // Next не размонтирует покинутую страницу, а прячет её вместе с состоянием.
+  // Новый key при скрытии, чтобы введённый пароль не дождался другого человека.
+  const [visit, setVisit] = useState(0);
+  useLayoutEffect(() => () => setVisit((n) => n + 1), []);
+
+  return <Fields key={visit} mode={mode} />;
+}
+
+function Fields({ mode }: { mode: Mode }) {
   const { action, title, submit, autoComplete, href, link } = MODES[mode];
   const [state, formAction, isPending] = useActionState<AuthState, FormData>(
     action,
@@ -49,7 +65,7 @@ export function AuthForm({ mode }: { mode: keyof typeof MODES }) {
     <div className="flex w-full max-w-sm flex-col gap-6">
       <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
       {state.error && (
-        <Alert status="danger">
+        <Alert status="danger" role="alert">
           <Alert.Indicator />
           <Alert.Content>
             <Alert.Title>{state.error}</Alert.Title>
