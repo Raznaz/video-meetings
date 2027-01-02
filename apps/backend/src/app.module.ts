@@ -7,6 +7,7 @@ import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { MeetingsModule } from './meetings/meetings.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { UsersModule } from './users/users.module.js';
 
 // Общий .env лежит в корне репозитория; путь одинаков из src/ и из dist/
 const envFilePath = fileURLToPath(new URL('../../../.env', import.meta.url));
@@ -15,6 +16,7 @@ const envFilePath = fileURLToPath(new URL('../../../.env', import.meta.url));
   imports: [
     ConfigModule.forRoot({ isGlobal: true, envFilePath }),
     PrismaModule,
+    UsersModule,
     AuthModule,
     MeetingsModule,
   ],

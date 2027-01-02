@@ -5,11 +5,11 @@ import {
   JwtBearerProvider,
   type JwtClaims,
 } from '@nestjs/authentication';
-import type { AuthUser } from './auth-user.js';
-import { GetUserByIdQuery } from './queries/get-user-by-id.query.js';
+import type { User } from '../users/user.js';
+import { GetUserByIdQuery } from '../users/queries/get-user-by-id.query.js';
 
 @Injectable()
-export class JwtAuth extends JwtBearerProvider<AuthUser> {
+export class JwtAuth extends JwtBearerProvider<User> {
   constructor(
     private readonly queryBus: QueryBus,
     registry: AuthenticationRegistry,
